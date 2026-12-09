@@ -1,38 +1,19 @@
-use quick_xml::events::Event;
-use quick_xml::reader::Reader;
+use std::{fs::File};
+use std::io::{BufReader, BufRead};
+use regex::Regex;
 
 fn main(){
-    let mut reader  = Reader::from_file("table_struct\\WotLK 3.3.5 (12340).xml").unwrap();
-    let mut buf = Vec::new();
-    loop{
-        let event = reader.read_event_into(&mut buf).unwrap();
-    match event {
-
-            Event::Start(e) => 
-            {
-                let name = e.name().as_ref().to_string();
-                println!("тег: {name}");
-                for attr in e.attributes()
-                {
-                    let attr = attr.unwrap();
-
-                    let key = attr.key.as_ref();
-                    let value = attr.value.as_ref();
-                    println!("      {}: {}",key, value);
-
-                }
-            }
-
-            Event::End(e) => {let name = e.name().as_ref().to_string();
-            println!("тег конец: {name}");}
-            
-            Event::Text(e) => {let name = e.as_ref().to_string();
-            println!("тег: {name}");}
-
-            Event::Eof => break,
-
-            _ =>println!("test")
+    let name_file: String = String::from("Map.dbc");
+    let file: File = File::open("table_struct\\text.txt").unwrap();
+    let reader = BufReader::new(file);
+    let re = Regex::new(&name_file).unwrap();
+    for (index, line) in reader.lines().enumerate(){
+        let line = line.unwrap();
+        if let Some(text) = re.captures(&line){
+            println!("{}, {}", &text[0], index);
+            let text2 = line.replace(&format!("{}: ", name_file), "");
+            println!("{}", text2);
         }
+        
     }
-    
 }
